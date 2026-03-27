@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECO111 NEW SP26 — Ôn Thi Trắc Nghiệm</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --card: #1a1a26;
+    --border: #2a2a3d;
+    --accent: #7c5cfc;
+    --accent2: #fc5c7d;
+    --correct: #22c55e;
+    --wrong: #ef4444;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --gold: #f4c430;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Sora', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(ellipse at 20% 20%, rgba(124,92,252,0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 80%, rgba(252,92,125,0.06) 0%, transparent 50%); pointer-events: none; z-index: 0; }
+  .container { max-width: 800px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+  .header { text-align: center; padding: 40px 0 30px; }
+  .header .badge { display: inline-block; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 3px; padding: 6px 16px; border-radius: 20px; margin-bottom: 16px; text-transform: uppercase; }
+  .header h1 { font-size: clamp(28px, 5vw, 48px); font-weight: 800; background: linear-gradient(135deg, #fff 0%, var(--accent) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.1; margin-bottom: 10px; }
+  .header p { color: var(--muted); font-size: 14px; font-weight: 300; }
+  .stats-bar { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 18px; flex: 1; min-width: 100px; text-align: center; }
+  .stat-num { font-family: 'Space Mono', monospace; font-size: 22px; font-weight: 700; color: var(--accent); }
+  .stat-num.correct-num { color: var(--correct); }
+  .stat-num.wrong-num { color: var(--wrong); }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+  .progress-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+  .progress-info { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 13px; }
+  .progress-info span:first-child { color: var(--muted); }
+  .progress-info span:last-child { font-family: 'Space Mono', monospace; color: var(--accent); }
+  .progress-bar { background: var(--border); border-radius: 10px; height: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 10px; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+  .question-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 32px; margin-bottom: 20px; position: relative; overflow: hidden; animation: slideIn 0.4s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .question-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .q-number { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; }
+  .q-text { font-size: 16px; font-weight: 600; line-height: 1.65; color: var(--text); margin-bottom: 28px; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn { background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; padding: 15px 20px; color: var(--text); font-family: 'Sora', sans-serif; font-size: 14px; cursor: pointer; display: flex; align-items: flex-start; gap: 14px; transition: all 0.2s ease; text-align: left; width: 100%; line-height: 1.5; }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(124,92,252,0.08); transform: translateX(4px); }
+  .option-btn:disabled { cursor: default; }
+  .option-label { min-width: 32px; height: 32px; background: var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; flex-shrink: 0; transition: all 0.2s; margin-top: 1px; }
+  .option-btn.correct { background: rgba(34,197,94,0.12); border-color: var(--correct); animation: correctPop 0.4s ease; }
+  .option-btn.correct .option-label { background: var(--correct); color: white; }
+  @keyframes correctPop { 0% { transform: scale(1); } 40% { transform: scale(1.02); } 100% { transform: scale(1); } }
+  .option-btn.wrong { background: rgba(239,68,68,0.1); border-color: var(--wrong); animation: wrongShake 0.4s ease; }
+  .option-btn.wrong .option-label { background: var(--wrong); color: white; }
+  @keyframes wrongShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+  .option-btn.show-correct { background: rgba(34,197,94,0.08); border-color: rgba(34,197,94,0.5); }
+  .option-btn.show-correct .option-label { background: rgba(34,197,94,0.4); color: white; }
+  .feedback { border-radius: 14px; padding: 18px 22px; margin-top: 16px; display: none; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback.correct-fb { display: block; background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.3); }
+  .feedback.wrong-fb { display: block; background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); }
+  .feedback-title { font-weight: 700; font-size: 15px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .feedback-title.correct-title { color: var(--correct); }
+  .feedback-title.wrong-title { color: var(--wrong); }
+  .feedback-body { font-size: 13px; color: var(--muted); line-height: 1.6; }
+  .next-btn { display: none; width: 100%; padding: 16px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; border-radius: 14px; color: white; font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 16px; transition: all 0.2s; letter-spacing: 0.5px; }
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,92,252,0.4); }
+  .next-btn.visible { display: block; }
+  .controls { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+  .ctrl-btn { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 18px; color: var(--muted); font-family: 'Sora', sans-serif; font-size: 13px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+  .ctrl-btn:hover, .ctrl-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(124,92,252,0.08); }
+  .completion { display: none; text-align: center; padding: 60px 20px; animation: slideIn 0.5s ease; }
+  .completion.visible { display: block; }
+  .completion .trophy { font-size: 72px; margin-bottom: 20px; animation: bounce 1s ease infinite alternate; }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+  .completion h2 { font-size: 36px; font-weight: 800; background: linear-gradient(135deg, var(--gold), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 10px; }
+  .completion p { color: var(--muted); margin-bottom: 30px; }
+  .score-big { font-family: 'Space Mono', monospace; font-size: 64px; font-weight: 700; background: linear-gradient(135deg, var(--correct), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 30px; }
+  .restart-btn { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; border-radius: 14px; color: white; font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 600; padding: 16px 40px; cursor: pointer; transition: all 0.2s; }
+  .restart-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(124,92,252,0.5); }
+  .particle { position: fixed; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; z-index: 999; animation: fall linear forwards; }
+  @keyframes fall { 0% { transform: translateY(-20px) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+  @media (max-width: 600px) { .question-card { padding: 20px; } .q-text { font-size: 14px; } .option-btn { font-size: 13px; padding: 12px 14px; } .stats-bar .stat { min-width: 70px; } }
+
+  /* ===== LOGIN SCREEN ===== */
+  .login-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.4s ease;
+  }
+  .login-overlay.hidden { display: none; }
+
+  .login-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 44px 40px;
+    width: 100%;
+    max-width: 420px;
+    position: relative;
+    overflow: hidden;
+    animation: slideIn 0.5s ease;
+  }
+  .login-box::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+  .login-logo {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .login-logo .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+  .login-logo h1 {
+    font-size: 26px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .login-logo p { color: var(--muted); font-size: 13px; }
+
+  .login-field { margin-bottom: 18px; }
+  .login-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .login-field input {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .login-field input:focus { border-color: var(--accent); }
+  .login-field input::placeholder { color: var(--muted); }
+
+  .pw-wrap { position: relative; }
+  .pw-wrap input { padding-right: 46px; }
+  .pw-toggle {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-size: 18px; padding: 0; line-height: 1;
+    transition: color 0.2s;
+  }
+  .pw-toggle:hover { color: var(--accent); }
+
+  .login-error {
+    background: rgba(239,68,68,0.1);
+    border: 1px solid rgba(239,68,68,0.3);
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 13px;
+    color: #ef4444;
+    margin-bottom: 18px;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .login-error.visible { display: block; }
+
+  .login-btn {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 13px;
+    color: white;
+    font-family: 'Sora', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    margin-top: 6px;
+  }
+  .login-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(124,92,252,0.4); }
+  .login-btn:active { transform: translateY(0); }
+
+  .login-hint {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* User bar on top */
+  .user-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+  }
+  .user-bar-left { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .user-bar-left span.user-name { color: var(--accent); font-weight: 600; font-family: 'Space Mono', monospace; font-size: 12px; }
+  .user-bar-left .dot { width: 8px; height: 8px; background: var(--correct); border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 6px var(--correct); }
+  .logout-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 12px;
+    color: var(--muted);
+    font-family: 'Sora', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .logout-btn:hover { border-color: var(--wrong); color: var(--wrong); }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN OVERLAY ===== -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="badge">✦ Secured Access ✦</div>
+      <h1>ECO111 NEW SP26</h1>
+      <p>Đăng nhập để truy cập hệ thống ôn thi</p>
+    </div>
+
+    <div class="login-field">
+      <label>Tên đăng nhập</label>
+      <input type="text" id="loginUsername" placeholder="Nhập tên đăng nhập..." autocomplete="username" />
+    </div>
+
+    <div class="login-field">
+      <label>Mật khẩu</label>
+      <div class="pw-wrap">
+        <input type="password" id="loginPassword" placeholder="Nhập mật khẩu..." autocomplete="current-password" />
+        <button class="pw-toggle" onclick="togglePw()" id="pwToggleBtn" title="Hiện/Ẩn mật khẩu">👁</button>
+      </div>
+    </div>
+
+    <div class="login-error" id="loginError">❌ Tên đăng nhập hoặc mật khẩu không đúng. Vui lòng thử lại.</div>
+
+    <button class="login-btn" onclick="doLogin()">Đăng Nhập →</button>
+
+    <div class="login-hint">🔒 Tài khoản được cấp bởi giảng viên</div>
+  </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div class="container" id="mainApp" style="display:none">
+  <!-- User bar -->
+  <div class="user-bar">
+    <div class="user-bar-left">
+      <span class="dot"></span>
+      <span>Đang đăng nhập:</span>
+      <span class="user-name" id="displayUser">—</span>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">⎋ Đăng xuất</button>
+  </div>
+
+  <div class="header">
+    <div class="badge">✦ Quizlet Mode ✦</div>
+    <h1>ECO111 NEW SP26<br>Ôn Thi Cuối Kỳ</h1>
+    <p>298 câu hỏi trắc nghiệm · Click đáp án để kiểm tra</p>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num" id="totalStat">298</div><div class="stat-label">Tổng câu</div></div>
+    <div class="stat"><div class="stat-num" id="doneStat">0</div><div class="stat-label">Đã trả lời</div></div>
+    <div class="stat"><div class="stat-num correct-num" id="correctStat">0</div><div class="stat-label">Đúng ✓</div></div>
+    <div class="stat"><div class="stat-num wrong-num" id="wrongStat">0</div><div class="stat-label">Sai ✗</div></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-info"><span>Tiến độ</span><span id="progressText">0 / 234</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn" onclick="shuffleQuestions()" id="shuffleBtn">🔀 Xáo trộn</button>
+    <button class="ctrl-btn" onclick="resetQuiz()" id="resetBtn">↺ Bắt đầu lại</button>
+    <button class="ctrl-btn" id="modeBtn" onclick="toggleMode()">📖 Chỉ câu sai</button>
+  </div>
+
+  <div id="quizArea">
+    <div class="question-card" id="questionCard">
+      <div class="q-number" id="qNumber">CÂU 1 / 234</div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="optionsContainer"></div>
+      <div class="feedback" id="feedback">
+        <div class="feedback-title" id="feedbackTitle"></div>
+        <div class="feedback-body" id="feedbackBody"></div>
+      </div>
+    </div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Câu tiếp theo →</button>
+  </div>
+
+  <div class="completion" id="completionScreen">
+    <div class="trophy">🏆</div>
+    <h2>Hoàn Thành!</h2>
+    <p>Bạn đã hoàn thành toàn bộ bộ câu hỏi ECO111 NEW SP26</p>
+    <div class="score-big" id="finalScore">0%</div>
+    <p id="finalDetail" style="margin-bottom:30px;color:#888"></p>
+    <button class="restart-btn" onclick="resetQuiz()">Ôn lại từ đầu</button>
+  </div>
+</div>
+
+<script>
+// ===== AUTH =====
+const ACCOUNTS = {
+  username: 'abchamhoc@.edu.com',
+  passwords: ['123455', '234566', '345677', '456788', '567899']
+};
+
+function doLogin() {
+  const u = document.getElementById('loginUsername').value.trim();
+  const p = document.getElementById('loginPassword').value;
+  const errEl = document.getElementById('loginError');
+
+  if (u === ACCOUNTS.username && ACCOUNTS.passwords.includes(p)) {
+    errEl.classList.remove('visible');
+    const slot = ACCOUNTS.passwords.indexOf(p) + 1;
+    const displayName = u + ' · Tài khoản #' + slot;
+    document.getElementById('displayUser').textContent = displayName;
+    document.getElementById('loginOverlay').classList.add('hidden');
+    document.getElementById('mainApp').style.display = '';
+    renderQuestion();
+  } else {
+    errEl.classList.add('visible');
+    document.getElementById('loginPassword').value = '';
+    document.getElementById('loginPassword').focus();
+  }
+}
+
+function doLogout() {
+  if (!confirm('Bạn có chắc muốn đăng xuất?\nTiến độ ôn tập sẽ bị mất.')) return;
+  document.getElementById('loginOverlay').classList.remove('hidden');
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('loginUsername').value = '';
+  document.getElementById('loginPassword').value = '';
+  document.getElementById('loginError').classList.remove('visible');
+  questions = [...ALL_QUESTIONS];
+  currentIdx = 0; answered = 0; correctCount = 0; wrongCount = 0;
+  shuffled = false; wrongOnlyMode = false; wrongIndices = [];
+  document.getElementById('shuffleBtn').classList.remove('active');
+  document.getElementById('shuffleBtn').textContent = '🔀 Xáo trộn';
+  document.getElementById('modeBtn').classList.remove('active');
+  document.getElementById('modeBtn').textContent = '📖 Chỉ câu sai';
+  document.getElementById('totalStat').textContent = ALL_QUESTIONS.length;
+  updateStats();
+  document.getElementById('completionScreen').classList.remove('visible');
+  document.getElementById('quizArea').style.display = '';
+}
+
+function togglePw() {
+  const input = document.getElementById('loginPassword');
+  const btn = document.getElementById('pwToggleBtn');
+  if (input.type === 'password') {
+    input.type = 'text';
+    btn.textContent = '🙈';
+  } else {
+    input.type = 'password';
+    btn.textContent = '👁';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  ['loginUsername','loginPassword'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter') doLogin();
+    });
+  });
+});
+
+// ===== QUIZ =====
+const ALL_QUESTIONS = [
+  {q:"Farmer John sells wheat in a competitive market. Mr. John will optimize his profit by choosing:",opts:["To produce the quantity at which AVC is minimized","To produce the quantity at which AFC is minimized","To produce the quantity at which market price equals his marginal cost of production","To produce at the quantity at which market price exceeds his marginal cost of production"],ans:2},
+  {q:"In a monopoly, the firm's demand curve is:",opts:["Perfectly elastic","Downward sloping","Horizontal","Vertical"],ans:1},
+  {q:"Which of the following best describes marginal revenue (MR) for a perfectly competitive firm?",opts:["MR is less than price","MR equals price","MR is greater than price","MR is unrelated to price"],ans:1},
+  {q:"The total cost of a business is the sum of:",opts:["Fixed costs and variable costs","Explicit costs and implicit costs","Accounting costs and economic costs","Marginal costs and average costs"],ans:0},
+  {q:"Producer surplus is the:",opts:["Price received minus cost of production","Total revenue minus total cost","Amount buyers are willing to pay","Total revenue"],ans:0},
+  {q:"If a government imposes a tax on sellers, the supply curve will:",opts:["Shift to the right","Shift to the left","Stay the same","Become vertical"],ans:1},
+  {q:"What is the term for a situation where quantity demanded equals quantity supplied?",opts:["Surplus","Equilibrium","Shortage","Substitute"],ans:1},
+  {q:"The circular-flow diagram shows the flow of:",opts:["Goods and services only","Money and goods/services between households and firms","Stocks and bonds","Government regulations"],ans:1},
+  {q:"What is opportunity cost?",opts:["The money spent on a good","The value of the next best alternative foregone when making a decision","The total amount of resources used","The benefit gained from a decision"],ans:1},
+  {q:"What happens to the quantity supplied when there is a movement along the supply curve due to a price increase?",opts:["It increases","It decreases","It stays the same","It shifts the supply curve to the left"],ans:0},
+  {q:"Which of the following is NOT an effect on supply?",opts:["Technology","Cost of production inputs","Consumer preferences","Government taxes and subsidies"],ans:2},
+  {q:"The amount of money that a firm receives from the sale of its output is called:",opts:["Profit","Total revenue","Total cost","Marginal revenue"],ans:1},
+  {q:"Consumer surplus is the:",opts:["Price a consumer pays minus the price the seller would accept","Value a consumer places on a good minus the price paid","Price paid for a good","Total market value of a good"],ans:1},
+  {q:"A binding price ceiling is set:",opts:["Above the equilibrium price","Below the equilibrium price","At the equilibrium price","With no relation to equilibrium price"],ans:1},
+  {q:"What would happen to the supply curve of Coca Cola if the price of Pepsi increases (Pepsi and Coca Cola are substitutes)?",opts:["Shift to the right","Shift to the left","Shift up","Does not shift"],ans:3},
+  {q:"What is the role of assumptions in economic models?",opts:["To make the model more complex","To simplify the world and make it easier to understand","To confuse economists","To increase data requirements"],ans:1},
+  {q:"What is the fundamental problem addressed by economics?",opts:["Unlimited resources and unlimited wants","Unlimited wants and limited resources","Limited wants and unlimited resources","Government regulation of markets"],ans:1},
+  {q:"What happens to producer surplus if the market price of a good decreases?",opts:["Producer surplus increases","Producer surplus decreases","Producer surplus remains the same","Producer surplus becomes zero"],ans:1},
+  {q:"When a good is taxed, the quantity sold:",opts:["Increases","Decreases","Remains unchanged","Doubles"],ans:1},
+  {q:"Why do governments impose taxes?",opts:["To discourage consumer spending","To eliminate competition","To raise revenue for public projects","To increase supply of goods"],ans:2},
+  {q:"What is the main feature of a competitive market?",opts:["Few sellers dominate the market","Many buyers and sellers, none affecting price significantly","Prices are fixed by producers","Demand always exceeds supply"],ans:1},
+  {q:"Two goods are complements if:",opts:["An increase in the price of one increases demand for the other","An increase in the price of one decreases demand for the other","Both goods are produced together","Consumers substitute one for the other"],ans:1},
+  {q:"Consumer surplus is:",opts:["The amount a buyer is willing to pay for a good minus the amount the buyer actually pays for it","The amount a buyer is willing to pay for a good minus the cost of producing the good","The number of consumers who are excluded from a market because of scarcity","How much a seller values a good"],ans:0},
+  {q:"The tax burden falls more on the side of the market that:",opts:["Is more elastic","Is less elastic","Has higher production costs","Is unaffected by price changes"],ans:1},
+  {q:"What is the result of a binding price ceiling?",opts:["Surplus of goods","No effect on the market","Shortage of goods","Prices rise above equilibrium"],ans:2},
+  {q:"What does producer surplus represent?",opts:["Total sales revenue","The amount received by sellers minus their costs","The government subsidy to producers","The difference between total production and demand"],ans:1},
+  {q:"Which of the following statements about price controls is TRUE?",opts:["Price controls always lead to efficient market outcomes","Price ceilings can lead to shortages, while price floors can lead to surpluses","Price floors are designed to keep prices low for consumers","Price ceilings are used to encourage production"],ans:1},
+  {q:"If the price of a good increases, consumer surplus:",opts:["Increases","Decreases","Remains constant","Doubles"],ans:1},
+  {q:"What is a price ceiling?",opts:["A minimum price set by the government above the equilibrium price","A maximum price set by the government below the equilibrium price","A price that is determined only by supply and demand","A price set to increase production efficiency"],ans:1},
+  {q:"Suppose a fireworks display costs $6,000. There are 1,000 people each valuing it at $5. After a month, only 50 tickets sold at $5. The result is that:",opts:["The local government should put on the display, but you should not","You should still put on the display, but the local government should not","Neither you nor the local government should put on the display","Either you or the local government should put on the display"],ans:2},
+  {q:"Which of the following would cause a shift in the demand curve for a product?",opts:["A decrease in the price of the product","An increase in consumer income for a normal good","A change in the price of resources used to produce the product","An increase in the quantity supplied of the product"],ans:1},
+  {q:"Because elephants roam freely in many countries in Africa, each individual African elephant poacher has:",opts:["A strong incentive to kill as many elephants as he can find","A strong incentive to protect the elephants","The ability to save the elephants","None of the above is correct"],ans:0},
+  {q:"To determine whether a good is considered normal or inferior, one could examine the value of the:",opts:["Income elasticity of demand for that good","Price elasticity of demand for that good","Price elasticity of supply for that good","Cross-price elasticity of demand for that good"],ans:0},
+  {q:"To promote good economic outcomes, policymakers should strive to enact policies that:",opts:["Enhance productivity","Enhance individuals' market power","Result in a rapidly-growing quantity of money","All of (i), (ii), and (iii) are correct"],ans:0},
+  {q:"When the price of pizza falls, the substitution effect for normal goods Pepsi and pizza causes a:",opts:["Shift to a lower indifference curve so the consumer buys more Pepsi","Shift to a higher indifference curve so the consumer buys more Pepsi","Movement along the indifference curve so the consumer buys more Pepsi","Movement along the indifference curve so the consumer buys less Pepsi"],ans:3},
+  {q:"Name brand drugs continue capitalizing on market power after generic drugs enter because:",opts:["Almost all people fear generic drug companies devote too few resources to R&D","Some people fear generic drugs are inferior AND some people are loyal to the name brand","Almost all people fear generic drugs are inferior AND people are loyal to name brand","All three reasons are correct"],ans:1},
+  {q:"John started a lawn-mowing business. He withdrew $1,000 from savings (earning 3% interest) and borrowed $2,000 from bank at 7% interest. What is John's annual opportunity cost of financial capital?",opts:["$30","$140","$170","$300"],ans:2},
+  {q:"Rent control:",opts:["Serves as an example of how a social problem can be alleviated by government policies","Serves as an example of a price ceiling","Is regarded by most economists as an efficient way of helping the poor","Is the most efficient way to allocate scarce housing resources"],ans:1},
+  {q:"Economic profit is equal to:",opts:["Total revenue minus the explicit cost of producing goods and services","Total revenue minus the opportunity cost of producing goods and services","Total revenue minus the accounting cost of producing goods and services","Average revenue minus the average cost of producing the last unit"],ans:1},
+  {q:"Under rent control, bribery is a mechanism to:",opts:["Bring the total price of an apartment closer to the equilibrium price","Allocate housing to the poorest individuals in the market","Force the total price of an apartment to be less than the market price","Allocate housing to the most deserving tenants"],ans:0},
+  {q:"A price floor:",opts:["Is a legal minimum on the price at which a good can be sold","Is a legal maximum on the price at which a good can be sold","Will generally result in a market shortage","Will benefit the consumer, but hurt the supplier"],ans:0},
+  {q:"Economists sometimes give conflicting advice because:",opts:["Graduate students in economics are encouraged to argue with each other","Economists have different values and scientific judgment","Economists acting as scientists do not like to agree with economists acting as policy advisers","Economics is more of a belief system than a science"],ans:1},
+  {q:"During the holiday season, high-end retailers charge higher prices on weekends and discount during the week for different customer groups. What do economists call this price strategy?",opts:["Oligopoly","Price discrimination","Compensating differential","In-kind transfers"],ans:1},
+  {q:"Productivity is defined as the:",opts:["Amount of goods and services produced from each unit of labor input","Number of workers required to produce a given amount of goods and services","Amount of labor that can be saved by replacing workers with machines","Actual amount of effort workers put into an hour of working time"],ans:0},
+  {q:"What area measures the monopolist's profit in Figure 15-3?",opts:["(B-G)*K","0.5[(B-F)*(L-K)]","(A-H)*J","(B-F)*K"],ans:3},
+  {q:"If a consumer is willing to pay $30 for a good and pays $25, what is the consumer surplus?",opts:["$5","$55","$30","$25"],ans:0},
+  {q:"David produces coals at a cost of $300 per ton. He sells them for $400 per ton. His producer surplus per ton is:",opts:["$100","$200","$350","$550"],ans:0},
+  {q:"Lisa is willing to pay $500 for a new suit but buys it for $350. Her consumer surplus is:",opts:["$150","$300","$350","$500"],ans:0},
+  {q:"How many people will buy a bike priced at $200? Given: Noma (WTP=$250), Xian (WTP=$300), Chang (WTP=$175), and Yake (WTP=$125).",opts:["1","2","3","4"],ans:1},
+  {q:"The maximum price that a consumer will pay for a good is called the:",opts:["Cost","Willingness to pay","Variable cost","Fixed cost"],ans:1},
+  {q:"A firm has TFC of $9 and MC of $3 per unit. Given the price/quantity table, the firm will maximize profit with:",opts:["9 units of output","15 units of output","21 units of output","30 units of output"],ans:1},
+  {q:"Given the output-price-MC table (output 4, price $6, MC $6), what price should the firm charge to maximize its profit?",opts:["$4","$5","$6","$7"],ans:3},
+  {q:"Saigon Tourist pricing: Adults WTP=$18 (70/day), Children WTP=$10 (25/day), Seniors WTP=$12 (55/day). Which option results in the highest profit per day?",opts:["Charge a single price of $10 to all passengers","Charge a single price of $12 to all passengers","Charge a single price of $18 to all passengers","Continue charging each buyer his/her willingness to pay"],ans:3},
+  {q:"Kari downloads 9 songs per month at $1.99 and 17 songs at $0.99. Kari's behavior demonstrates the law of:",opts:["Price","Supply","Demand","Income"],ans:2},
+  {q:"A monopoly firm sells 10 items at $27. AFC=$10 and AVC=$12. How much is the profit?",opts:["$5","$25","$50","$140"],ans:2},
+  {q:"For a profit-maximizing monopolist:",opts:["P > MR = MC","P = MR = MC","P > MR > MC","MR < MC < P"],ans:0},
+  {q:"The level of output at which a firm's MR and MC curves intersect means:",opts:["TR = VC","TR = FC","TR = TC","Profit is maximized"],ans:3},
+  {q:"In the short run there are 200 firms, each with MC=$15 when producing 100 units. One point on the perfect competition market supply curve is:",opts:["Quantity=100, price=$15","Quantity=200, price=$15","Quantity=20,000, price=$15","Quantity=20,000, price=$7,500"],ans:2},
+  {q:"The ATC curve in the monopoly is:",opts:["Falling and MC is above ATC","Falling and MC is below ATC","Rising and MC is below ATC","Rising and MC is above ATC"],ans:1},
+  {q:"Product A sells for $20, but equilibrium price is $13. Then:",opts:["This creates a shortage and market price increases","This creates a shortage and market price decreases","This creates a surplus and market price increases","This creates a surplus and market price decreases"],ans:3},
+  {q:"For a firm, the 250th unit has MR=$20 and MC=$15. It follows that:",opts:["Production of the 250th unit increases the firm's profit by $5","Production of the 250th unit increases the firm's ATC by $15","The firm's profit-maximizing level of output is less than 250 units","Production of the 249th unit must increase the firm's profit by less than $5"],ans:0},
+  {q:"For a firm, the 500th unit has MR=$20 and MC=$23. It follows that:",opts:["Production of the 500th unit increases the firm's profit by $3","Production of the 500th unit increases the firm's ATC by $3","The firm's profit-maximizing level of output is less than 500 units","Production of the 510th unit must increase the firm's profit by less than $3"],ans:2},
+  {q:"For a firm, the 100th unit has MR=$15 and MC=$11. It follows that:",opts:["Production of the 100th unit increases the firm's profit by $4","Production of the 100th unit increases the firm's ATC by $11","The firm's profit-maximizing level of output is less than 100 units","Production of the 99th unit must increase the firm's profit by less than $4"],ans:0},
+  {q:"The 'invisible hand' leads a market to maximize:",opts:["Producer profit from that market","Total benefit to society from that market","Both equity and efficiency in that market","Output of goods or services in that market"],ans:1},
+  {q:"For a firm, the 100th unit has MR=$10 and MC=$11. It follows that:",opts:["Production of the 100th unit increases the firm's profit by $1","Production of the 100th unit increases the firm's ATC by $1","The firm's profit-maximizing level of output is less than 100 units","Production of the 110th unit must increase the firm's profit by less than $1"],ans:2},
+  {q:"Ann and Ben are the only two demanders of coconut jelly. At price $10: Ann buys 6 and Ben buys 4. At $15: Ann buys 4 and Ben buys 2. Which point belongs to the market demand curve?",opts:["Quantity demanded=10, price=$20","Quantity demanded=20, price=$10","Quantity demanded=10, price=$10","Quantity demanded=20, price=$20"],ans:2},
+  {q:"For a firm, the 100th unit has MR=$15 and MC=$17. It follows that:",opts:["Production of the 100th unit increases the firm's profit by $1","Production of the 100th unit increases the firm's ATC by $1","The firm's profit-maximizing level of output is less than 100 units","Production of the 110th unit must increase the firm's profit by less than $1"],ans:2},
+  {q:"Which of the following statements is NOT correct about consumer optimization?",opts:["A consumer chooses an optimal point where MRS equals the relative price ratio","A consumer chooses an optimal point where slope of indifference curve equals slope of budget constraint","A consumer chooses an optimal point where ratio of marginal utilities equals ratio of prices","A consumer chooses an optimal point where the marginal rate of substitution is maximized"],ans:3},
+  {q:"Which of the following statements is correct about representing consumer preferences?",opts:["Economists represent consumer preferences using demand curves","Economists represent consumer preferences using budget constraints","Economists represent consumer preferences using indifference curves","Economists represent consumer preferences using supply curves"],ans:2},
+  {q:"When markets fail, public policy:",opts:["Can do nothing to improve the situation","Can potentially remedy the problem and increase economic efficiency","Can always remedy the problem and increase economic efficiency","Can in theory remedy the problem, but in practice has proven to be ineffective"],ans:1},
+  {q:"When markets fail, public policy can:",opts:["Do nothing to improve the situation","Potentially remedy the problem and increase economic efficiency","Always remedy the problem and increase economic efficiency","In theory remedy the problem, but in practice proven to be ineffective"],ans:1},
+  {q:"Which of the following statements is correct about market failure?",opts:["Market failure is the inability of buyers to interact harmoniously with sellers","Market failure is the inability of a market to establish an equilibrium price","Market failure is the inability of buyers to place a value on the good","Market failure is the inability of some unregulated markets to allocate resources efficiently"],ans:3},
+  {q:"Which event results in a shift downward and to the left along the supply curve for mangos?",opts:["There's a reduction in the quantity of mango sellers","Technological progress leads to lower mango production costs","Mango prices experience a decline","The cost of fertilizer, a necessary component in mango production, rises"],ans:2},
+  {q:"Which of the following statements is correct about market structures?",opts:["Cigarettes are produced in a monopolistically competitive market","Novels are produced in a monopoly market","Movies are produced in a monopolistically competitive market","Milk is produced in an oligopoly market"],ans:2},
+  {q:"Firms may have an incentive to advertise because they sell a:",opts:["Homogeneous product and charge a price = MC","Homogeneous product and charge a price > MC","Differentiated product and charge a price = MC","Differentiated product and charge a price > MC"],ans:3},
+  {q:"Consumer surplus is equal to:",opts:["Value to buyers minus Amount paid by buyers","Amount paid by buyers minus Costs of buyers","Value to sellers minus Costs of sellers","Value to sellers minus Willingness to pay of sellers"],ans:0},
+  {q:"Total surplus is equal to:",opts:["Amount received by sellers minus Cost to sellers","Value to buyers minus Cost to sellers","Value to buyers minus Amount paid by buyers","Value to buyers minus Amount paid by Sellers"],ans:1},
+  {q:"Which of the following is NOT equal to total surplus?",opts:["Consumer surplus minus producer surplus","Buyers' willingness to pay minus sellers' costs","Value to buyers - amount paid by buyers + amount received by sellers - cost to sellers","Value to buyers minus cost to sellers"],ans:0},
+  {q:"Which of the following conditions is characteristic of a monopolistically competitive firm in short-run?",opts:["P = AR","MR = MC","P > MC","All of the above are correct"],ans:3},
+  {q:"Adam is selling apples. Market price=$7.50, AVC=$8.00, ATC=$8.25. Adam should:",opts:["Shut down in the short run but continue in the long run","Continue in the short run but shut down in the long run","Continue in both the short run and long run","Shut down in both the short run and long run"],ans:3},
+  {q:"Which of the following statements is correct about labor demand and marginal product?",opts:["The VMP curve is the labor demand curve for competitive, profit-maximizing firms","A competitive firm hires workers up to the point where VMP equals the wage","By hiring labor to the point where VMP equals the wage, the firm produces where P=MC","All of the above are correct"],ans:3},
+  {q:"Policymakers use taxes:",opts:["To raise revenue for public purposes but not to influence market outcomes","When they realize that price controls alone are insufficient to correct market inequities","Both to raise revenue for public purposes and to influence market outcomes","Only in markets in which the burden of the tax falls clearly on the sellers"],ans:2},
+  {q:"Total surplus:",opts:["Can be used to measure a market's efficiency","Is the sum of consumer and producer surplus","Is the value to buyers minus the cost to sellers","All of the above are correct"],ans:3},
+  {q:"When negative externalities are present in a market:",opts:["Private costs will be greater than social costs","Social costs will be greater than private costs","Only government regulation will solve the problem","The market will not be able to reach any equilibrium"],ans:1},
+  {q:"Which of the following statements is correct about consumer surplus in a market?",opts:["Consumer surplus can be represented by the area below the demand curve and above the price","Consumer surplus can be represented by the distance from the demand curve to the horizontal axis","Consumer surplus can be represented by the distance from the demand curve to the vertical axis","Consumer surplus can be represented by the area below the demand curve and above the horizontal axis"],ans:0},
+  {q:"Which of the following statements is correct about externalities and government intervention?",opts:["If an externality is present, economic efficiency may be enhanced by increased competition","If an externality is present, economic efficiency may be enhanced by weakening property rights","If an externality is present, economic efficiency may be enhanced by better informed market participants","If an externality is present, economic efficiency may be enhanced by government intervention"],ans:3},
+  {q:"People who oppose advertising argue that advertising:",opts:["Creates demand for products that consumers do not want or need","Lowers barriers to entry because new firms can more easily enter","Increases competition by providing information about prices","Encourages monopoly by raising entry barriers"],ans:0},
+  {q:"The factors of production are best defined as the:",opts:["Output produced from raw materials","Inputs used to produce goods and services","Wages paid to the workforce","Goods and services sold in the market"],ans:1},
+  {q:"Which of the following statements is correct about Giffen goods?",opts:["If a good is a Giffen good, then the supply curve slopes down","If a good is a Giffen good, then the demand curve slopes up","If a good is a Giffen good, then the demand curve is horizontal","If a good is a Giffen good, then there is no optimal level of consumption"],ans:1},
+  {q:"Which of the following statements is correct about corrective taxes?",opts:["Corrective taxes are often preferred over direct regulation because they typically reduce externalities at a lower cost","Corrective taxes distort economic incentives","Corrective taxes are often preferred over direct regulation because they reduce externalities at a faster rate","Both a and b are correct"],ans:0},
+  {q:"Flu shots create a positive externality of $8 per shot. The government offers an $11-per-shot subsidy to producers. What is the relationship between equilibrium quantity and socially optimal quantity?",opts:["They are equal","The equilibrium quantity is greater than the socially optimal quantity","The equilibrium quantity is less than the socially optimal quantity","There is not enough information to answer"],ans:1},
+  {q:"The government designates certain areas as 'wetlands,' making it illegal to build on the land. What happens to non-wetland land within the community?",opts:["(i) and (ii) only","(ii) only","(i) and (iii) only","(iii) only"],ans:2},
+  {q:"Which of the following statements is NOT correct about gasoline taxes?",opts:["A gasoline tax is designed to correct traffic congestion problems","A gasoline tax is designed to correct traffic accidents problems","A gasoline tax is designed to correct air pollution problems","A gasoline tax is designed to correct EPA regulations problems"],ans:3},
+  {q:"When firms exit a monopolistically competitive market, profits of remaining firms:",opts:["Decrease and product diversity in the market decreases","Decrease and product diversity in the market increases","Increase and product diversity in the market decreases","Increase and product diversity in the market increases"],ans:2},
+  {q:"Diminishing marginal product affects the slope of the production function in what way?",opts:["The slope of the production function decreases as the quantity of input increases","The production function becomes steeper as the quantity of input increases","The production function slopes downward","The production function is horizontal beyond a certain quantity of input"],ans:0},
+  {q:"Capital is paid according to the value of its marginal product:",opts:["Only if earnings from capital are paid to households in the form of dividends","Regardless of whether earnings from capital are paid as dividends or kept as retained earnings","Only if earnings from capital are kept within firms as retained earnings","None of the above is correct; capital earnings are unrelated to marginal product"],ans:1},
+  {q:"When a monopolist increases the number of units it sells, there are two effects on revenue. They are the:",opts:["Demand effect and the supply effect","Competition effect and the cost effect","Competitive effect and the monopoly effect","Output effect and the price effect"],ans:3},
+  {q:"Which of the following is a characteristic of a natural monopoly?",opts:["Average cost exceeds marginal cost over large regions of output","Increasing the number of firms increases each firm's average total cost","One firm can supply output at a lower cost than two firms","All of these are correct"],ans:3},
+  {q:"When firms are price takers, it means that if a firm raises its price:",opts:["Buyers will buy elsewhere","Buyers will pay the higher price in the short term","Competitors will also raise their prices","Firms in the sector will use their market power"],ans:0},
+  {q:"Price ceilings and price floors that are binding:",opts:["Are desirable because they make markets more efficient and more fair","Can have the effect of restoring a market to equilibrium","Cause surpluses and shortages to persist because price cannot adjust to equilibrium","Are imposed because they can make the poor better off without adverse effects"],ans:2},
+  {q:"The marginal product of any factor of production depends on:",opts:["The quantity of the input used","The price of the final good","The demand for the final good","All of the above are correct"],ans:0},
+  {q:"An increase in immigration will cause the equilibrium wage:",opts:["And the equilibrium quantity of labor to rise","And the equilibrium quantity of labor to fall","To rise and the equilibrium quantity of labor to fall","To fall and the equilibrium quantity of labor to rise"],ans:3},
+  {q:"Which of the following statements is correct about income and substitution effects for normal goods?",opts:["When the price of a normal good increases, both income and substitution effects encourage more purchase","When the price of a normal good increases, both income and substitution effects encourage less purchase","When the price of a normal good increases, income effect encourages more purchase and substitution effect encourages less","When the price of a normal good increases, income effect encourages less purchase and substitution effect encourages more"],ans:1},
+  {q:"Monopolies use their market power to:",opts:["Charge prices that equal minimum average total cost","Increase the quantity sold as they increase price","Charge a price that is higher than marginal cost","Dump excess supplies of their product on the market"],ans:2},
+  {q:"Assume all capital is owned by firms, rather than by households. Capital is paid according to the value of its marginal product:",opts:["Only if this income is transmitted to households in the form of interest","Only if this income is transmitted to households in the form of dividends","Only if this income is transmitted to households in the form of interest or dividends","Regardless of whether this income is transmitted as interest, dividends, or kept as retained earnings"],ans:3},
+  {q:"When firms decide to exit a competitive market, their exit will:",opts:["Lower the product price","Raise the costs for the firms that remain in the market","Raise the profits of the firms that remain in the market","Shift the demand for the product to the left"],ans:2},
+  {q:"According to the neoclassical theory of distribution, the wages paid to workers depend on the:",opts:["Supply of labor","Demand for labor","Marginal productivity of labor","All of the above are correct"],ans:3},
+  {q:"A monopoly market is characterized by:",opts:["Many buyers and sellers","One seller and one buyer","Barriers to entry","'Natural' products"],ans:2},
+  {q:"Which of the following statements is correct about externalities in private markets?",opts:["Private markets fail to account for externalities because externalities don't occur in private markets","Private markets fail to account for externalities because sellers include costs associated with externalities in the price","Private markets fail to account for externalities because decisionmakers fail to include the costs of their behavior to third parties","Private markets fail to account for externalities because the government cannot easily estimate the optimal quantity of pollution"],ans:2},
+  {q:"The market demand curve for a monopolist is typically:",opts:["Unit price elastic","Downward sloping","Horizontal","Vertical"],ans:1},
+  {q:"Alicia is a vegetarian who does not eat beef but loves potatoes. If we draw beef on the horizontal axis and potatoes on the vertical axis, her indifference curves will:",opts:["Slope downward","Be vertical straight lines","Slope upward","Be horizontal straight lines"],ans:3},
+  {q:"According to the neoclassical theory of distribution, the wages paid to workers:",opts:["Reflect the market prices of the goods those workers produce","Reflect the degree of market power held by the firms that pay those wages","Fail to reflect those workers' opportunity costs of leisure","Are unrelated to the forces of supply and demand"],ans:0},
+  {q:"Which of the following statements is correct about externalities and private solutions?",opts:["When externalities cause markets to be inefficient, government action is always needed to solve the problem","When externalities cause markets to be inefficient, private solutions can be developed to solve the problem","When externalities cause markets to be inefficient, given enough time, externalities can be solved through normal market adjustments","When externalities cause markets to be inefficient, there is no way to eliminate the problem"],ans:1},
+  {q:"Sellers of perfume are required to send $1.00 to the government for every bottle sold. This tax causes the price paid by buyers to rise by $0.60. Which statement is correct?",opts:["Sixty percent of the burden of the tax falls on sellers","This tax causes the demand curve for perfume to shift downward by $1.00 at each quantity","The effective price received by sellers is $0.40 per bottle less than it was before the tax","All of the above are correct"],ans:2},
+  {q:"Patent and copyright laws are major sources of:",opts:["Natural monopolies","Government-created monopolies","Resource monopolies","Antitrust regulation"],ans:1},
+  {q:"Which of the following statements is correct about consumer choice theory?",opts:["The theory of consumer choice provides a more complete understanding of demand","The theory of consumer choice provides a more complete understanding of profits","The theory of consumer choice provides a more complete understanding of production possibility frontiers","The theory of consumer choice provides a more complete understanding of wages"],ans:0},
+  {q:"Which of the following statements is NOT correct about consumer choice theory?",opts:["It explains how people choose between textbooks and energy drinks","It explains how people choose between labor and leisure","It explains how people choose between spending now and spending in the future","It explains how people choose between price and cost"],ans:3},
+  {q:"What happens if a price floor is set above equilibrium?",opts:["No effect on the market","A shortage occurs","A surplus occurs","Prices drop below equilibrium"],ans:2},
+  {q:"What is the primary effect of minimum wage laws?",opts:["Increased unemployment among highly skilled workers","Increased unemployment among teen workers","Elimination of labor surplus","Reduction in wages for unskilled workers"],ans:1},
+  {q:"For environmental protection, which approach do we rely on more and more over time?",opts:["Adherence to the notion of the invisible hand","Command-and-control policies","The development and enforcement of regulations","The requirement that decision makers bear the full costs of their actions"],ans:3},
+  {q:"Abby sells crayons in a competitive market. The expert suggests Abby increase her production. The expert's recommendation is based on the fact that Abby's:",opts:["TR equals her total economic costs","MR > TC","MR > MC","MC > MR"],ans:2},
+  {q:"Which of the following statements is NOT correct about competitive markets?",opts:["Firms will be operating at their efficient scale in the long run","The number of firms may be fixed in the short run","The number of firms can adjust to changing market conditions in the long run","Firms will be operating at a level where price equals AVC in the short run"],ans:3},
+  {q:"The firm in a competitive market will make profits if it produces the quantity of output at which:",opts:["MC = ATC","Profit per unit is greatest","MR = TR","MR = MC"],ans:3},
+  {q:"Which of the following is NOT a characteristic of monopolistic competition?",opts:["A large number of sellers","Firms are price takers","Free entry into the market","A differentiated product"],ans:1},
+  {q:"The primary claim of defenders of advertising is that it:",opts:["Conveys information about firm profitability","Is psychological rather than informational","Enhances the information available to consumers","Reduces the elasticity of demand for a firm's product"],ans:2},
+  {q:"What happens if the price of a good decreases?",opts:["Quantity demanded increases","Quantity demanded decreases","Demand shifts left","Demand shifts right"],ans:0},
+  {q:"Firms enter a competitive market when other firms in that market have:",opts:["TR > FC","TR > TVC","ATC > AR","ATC < Price"],ans:3},
+  {q:"Minimum-wage laws dictate:",opts:["The exact wage that firms must pay workers","A 'ceiling wage' that firms may pay workers","Both a lowest wage and a highest wage that firms may pay workers","A 'floor wage' that firms may pay workers"],ans:3},
+  {q:"An agreement among firms regarding price and/or production levels is called:",opts:["An antitrust market","A free-trade arrangement","Collusion","A Nash agreement"],ans:2},
+  {q:"If the price of a good decreases, producer surplus:",opts:["Increases","Decreases","Remains constant","Doubles"],ans:1},
+  {q:"An increase in income increases demand for:",opts:["Inferior goods","Normal goods","Substitutes","Unrelated goods"],ans:1},
+  {q:"What does the law of demand state?",opts:["When the price of a good rises, the quantity demanded increases","When the price of a good rises, the quantity demanded decreases","When income decreases, demand for normal goods increases","Demand for a good is unaffected by price changes"],ans:1},
+  {q:"Market power refers to the:",opts:["Side effects that may occur in a market","Government regulations imposed on sellers in a market","Ability of market participants to influence price","Forces of supply and demand in determining equilibrium price"],ans:2},
+  {q:"Which of the following is correct about slopes?",opts:["A horizontal line has an infinite slope, and a vertical line has a zero slope","A horizontal line has a slope of 1, and a vertical line has a slope of -1","A horizontal line has a zero slope, and a vertical line has an infinite slope","A horizontal line has a slope of -1, and a vertical line has a slope of 1"],ans:2},
+  {q:"What can cause market failure?",opts:["Perfect competition","Externalities and market power","Government subsidies","Equal distribution of income"],ans:1},
+  {q:"New firms may enter a monopolistically competitive market when price exceeds:",opts:["MR","AR","MC","ATC"],ans:3},
+  {q:"The commercial airline industry consisting of Boeing and Airbus would be best described as:",opts:["A perfectly competitive market","A monopolistically competitive market","An oligopoly","A monopoly"],ans:2},
+  {q:"Which of the following markets would produce the highest output?",opts:["Perfect competition","Monopolistic competition","Oligopoly","Monopoly"],ans:0},
+  {q:"Hotels in Bùi Viện (Ho Chi Minh City) experience an average 20% vacancy rate. This kind of excess capacity is characteristic of what kind of market?",opts:["Monopoly","Perfect competition","Monopolistic competition","Oligopoly"],ans:2},
+  {q:"Which of the following statements is NOT correct about externality remedies?",opts:["Externalities can be corrected by self-interest","Externalities can be corrected by moral codes and social sanctions","Externalities can be corrected by charity","Externalities can be corrected by normal market adjustments"],ans:3},
+  {q:"Energy drinks and granola bars are normal goods. When the price of energy drinks decreases, the income effect causes a:",opts:["Shift to a lower indifference curve, consumer buys fewer granola bars","Shift to a higher indifference curve, consumer buys more granola bars","Movement along the indifference curve, consumer buys fewer granola bars","Movement along the indifference curve, consumer buys more granola bars"],ans:1},
+  {q:"During Christmas holiday season, Vincom retailers charge higher prices on weekends and discount during the week. What is this price strategy called?",opts:["Oligopoly","Price discrimination","Compensating differential","Marginal cost pricing"],ans:1},
+  {q:"Which of the following statements is correct about demand curves?",opts:["The demand curve of a competitive firm is horizontal, same as the demand curve of a monopolist","The demand curve of a competitive firm is downward sloping, while the demand curve of a monopolist is horizontal","The demand curve of a competitive firm is horizontal, while the demand curve of a monopolist is downward sloping","The demand curve of a competitive firm is downward sloping, same as the demand curve of a monopolist"],ans:2},
+  {q:"The marginal benefit John gets from eating a fourth cheeseburger at a picnic is:",opts:["The total benefit from four cheeseburgers minus the total benefit from three cheeseburgers","The same as the total benefit of eating four cheeseburgers","Less than the marginal cost since he chose to eat the fourth cheeseburger","The total benefit from five cheeseburgers minus the total benefit from four cheeseburgers"],ans:0},
+  {q:"If the government imposes a binding price ceiling of $8.00 in this market (Figure 6-2), the result would be a:",opts:["Shortage of 40","Surplus of 20","Surplus of 40","Shortage of 20"],ans:3},
+  {q:"The flatter the demand curve through a given point, the:",opts:["Greater the price elasticity of demand","Smaller the price elasticity of demand","Closer the price elasticity of demand will be to the slope of the curve","More equal the price elasticity of demand will be to the slope of the curve"],ans:0},
+  {q:"If the minimum wage exceeds the equilibrium wage, then:",opts:["The quantity demanded of labor will exceed the quantity supplied","There will be no unemployment","The minimum wage will not be binding","The quantity supplied of labor will exceed the quantity demanded"],ans:3},
+  {q:"An increase in supply is represented by a:",opts:["Supply curve move along downward and to the left","Supply curve move along upward and to the right","Supply curve shift right","Supply curve shift left"],ans:2},
+  {q:"Which of the following statements is NOT correct about monopoly?",opts:["Monopolists charge higher prices than competitive firms","Monopolists produce larger quantities of output than competitive firms","Consumers may benefit from monopolies if firms invest higher profits into something that benefits society","All of the above are not correct"],ans:1},
+  {q:"Coke and hamburgers are normal goods. When the price of hamburgers falls, the substitution effect causes a:",opts:["Shift to a lower indifference curve and the consumer buys less coke","Shift to a higher indifference curve and the consumer buys more coke","Movement along the indifference curve and the consumer buys more coke","Movement along the indifference curve and the consumer buys less coke"],ans:3},
+  {q:"Which of the following statements is correct about air pollution as a negative externality?",opts:["Social welfare will be enhanced when some, but not all air pollution is eliminated","Social welfare is optimal when all air pollution is eliminated","Governments should encourage private firms to consider only private costs","The free market result maximizes social welfare"],ans:0},
+  {q:"Suppose a binding rent control law is repealed in San Francisco. As a result, we would expect the total number of units rented to:",opts:["Increase","Decrease","Remain unchanged","Decrease, then increase"],ans:0},
+  {q:"If a tax is levied on the sellers of a product, then there will be a(n):",opts:["Downward shift of the supply curve","Upward shift of the supply curve","Decrease in quantity supplied","Increase in quantity supplied"],ans:1},
+  {q:"When firms in a competitive market are unable to recoup all of their production costs due to market conditions, then:",opts:["The firms will suffer long-run economic losses","The firms will suffer short-run economic losses","Some firms will exit the market, causing prices to rise until remaining firms cover costs","All of the above are correct"],ans:0},
+  {q:"Which of the following is true about advertising?",opts:["Provides information about products, including prices and seller locations","Has been proven to increase competition and reduce prices compared to markets without advertising","Signals quality to consumers, because advertising is expensive","All of these are correct"],ans:3},
+  {q:"Which of the following is NOT a determinant of supply?",opts:["Technology","Cost of production inputs","Consumer preferences","Government taxes and subsidies"],ans:2},
+  {q:"The fundamental source of monopoly power is:",opts:["Barriers to entry","Profit","Decreasing average total cost","A product without close substitutes"],ans:0},
+  {q:"When there is a decline in the quantity demanded across all price points, this results in the demand curve:",opts:["Shifting leftward","Shifting rightward","Moving along the demand curve","Becoming flatter"],ans:0},
+  {q:"If we see many advertisements for men's shampoo products, we can conclude that:",opts:["The market for those products is perfectly competitive","It costs firms very little to produce those products","Those products are highly differentiated","Firms are irrational in their decisions to advertise"],ans:2},
+  {q:"Which of the following is NOT an argument made by critics of advertising?",opts:["Advertising manipulates people's tastes","Advertising impedes competition","Advertising promotes economies of scale","Advertising increases the perception of product differentiation"],ans:2},
+  {q:"Which of the following is a characteristic of oligopoly or monopolistic competition, but NOT perfect competition?",opts:["Advertising and sales promotion","Profit maximization according to the MR = MC rule","Firms being price takers rather than price makers","Horizontal demand and marginal revenue curves"],ans:0},
+  {q:"If a surplus exists in a market, then:",opts:["The actual market price is above the equilibrium price, and quantity supplied is greater than quantity demanded","The actual market price is above the equilibrium price, and quantity demanded is greater than quantity supplied","The actual market price is below the equilibrium price, and quantity demanded is greater than quantity supplied","The actual market price is below the equilibrium price, and quantity supplied is greater than quantity demanded"],ans:0},
+  {q:"Which of the following statements is NOT correct about monopolistic competition and oligopoly?",opts:["Monopolistic competition is similar to monopoly because firms can charge a price above MC","Monopolistic competition is similar to perfect competition because both have free entry","Monopolistic competition is similar to oligopoly because both have barriers to entry","Monopolistic competition is similar to perfect competition because both have many sellers"],ans:2},
+  {q:"In a competitive market, any buyer's or seller's actions would:",opts:["Have very little effect on the price on the market","Have an impact on the market equilibrium price but not much on the equilibrium quantity","Affect MR and AR but not price","Negatively impact many firms' profits in the market"],ans:0},
+  {q:"Which of the following statements best describes a price-taking firm?",opts:["If the firm raises its prices over the market rate, it would fail to sell any of its products","In order to increase revenue, the firm is incentivized to lower prices than the market rate","Only a certain quantity of the product can be sold by the firm at the market price before the market price will fall","Price-taking firms maximize profits by charging a price above MC"],ans:0},
+  {q:"Which of the following statements is NOT correct about externalities and private parties?",opts:["Private markets tend to over-produce products with negative externalities","Private markets tend to under-produce products with positive externalities","Private parties can bargain to efficient outcomes even in the presence of externalities","Private parties are usually more successful in achieving efficient outcomes than government policies in the presence of externalities"],ans:3},
+  {q:"If the government imposes a fine of $4,000 for each unit of air-pollution released by a fertilizer plant, the policy would be considered:",opts:["A subsidy","A regulation","A corrective tax","An application of the Coase theorem"],ans:2},
+  {q:"Which of the following correctly lists the products in an order from most advertised to least advertised?",opts:["Soft drinks, breakfast cereals, dog food","Corn, dog food, communication satellites","Dog food, communication satellites, corn","Wheat, corn, crude oil"],ans:0},
+  {q:"Which of the following firms is the closest to being a perfectly competitive firm?",opts:["Vinamilk Joint Stock Company","Vingroup Joint Stock Company","A hot dog vendor in the city","The campus bookstore"],ans:2},
+  {q:"When buyers and sellers both are price takers, then:",opts:["Both have no influence on market price","Both have some influence on market price but that influence is limited","Buyers will be able to find prices lower than those determined in the market","Sellers will find it difficult to sell all they want to sell at the market price"],ans:0},
+  {q:"What causes a shift in the supply curve?",opts:["A change in the price of the good","Improved production technology","A change in consumer preferences","Increased competition among buyers"],ans:1},
+  {q:"Which of the following factors does NOT directly affect the demand for a product?",opts:["Consumer income","Prices of related goods","Technology used to produce the product","Consumer preferences"],ans:2},
+  {q:"Which of the following statements is correct about inferior goods?",opts:["When a consumer experiences a price increase for an inferior good, it is possible that the income effect is greater than the substitution effect, and the demand curve will be downward sloping","When a consumer experiences a price increase for an inferior good, it is possible that the income effect is greater than the substitution effect, and the demand curve will be upward sloping","When a consumer experiences a price increase for an inferior good, it is possible that the income effect is less than the substitution effect, and the demand curve will be upward sloping","When a consumer experiences a price increase for an inferior good, the substitution effect is positive, and the demand curve will be upward sloping"],ans:1},
+  {q:"Which is an example of an inferior good?",opts:["Luxury cars","Generic brand food items","International vacations","Designer clothing"],ans:1},
+  {q:"A firm can't engage in price discrimination practice if it:",opts:["Has perfect information about consumer demand","Operates in a competitive market","Faces a downward-sloping demand curve","Is regulated by the government"],ans:1},
+  {q:"Which of the following is NOT an example of a barrier to entry?",opts:["DeBeers owns a unique plot of land with a large deposit of diamonds","Pfizer company obtains a patent for Covid vaccine","Maria Carey obtains a copyright for her original song","An entrepreneur opens a popular new restaurant"],ans:3},
+  {q:"Two goods are substitutes when a decrease in the price of one good:",opts:["Decreases the demand for the other good","Decreases the quantity demanded of the other good","Increases the demand for the other good","Increases the quantity demanded of the other good"],ans:0},
+  {q:"A perfectly competitive market:",opts:["May not be in the best interests of society, whereas a monopoly market promotes general economic well-being","Promotes general economic well-being, whereas a monopoly market may not be in the best interests of society","And a monopoly market are equally likely to promote general economic well-being","Is less likely to promote general economic well-being than a monopoly market"],ans:1},
+  {q:"The supply curve in a perfectly competitive market is:",opts:["Equal to the industry profits","The horizontal sum of all the individual firms' supply curves","The vertical sum of all the individual firms' supply curves","Always a horizontal line"],ans:1},
+  {q:"In a perfectly competitive market:",opts:["No one seller or buyer can influence the price of the product","There are only a small number of buyers","The goods offered by the different sellers are unique","Administrative barriers can make it difficult for firms to enter an industry"],ans:0},
+  {q:"Assume a college student purchases only Ramen noodles and textbooks. Ramen noodles are an inferior good and textbooks are a normal good. The substitution effect associated with a decrease in the price of a textbook will result in:",opts:["A decrease in textbooks and a decrease in Ramen noodles","A decrease in textbooks and an increase in Ramen noodles","An increase in textbooks and an increase in Ramen noodles","An increase in textbooks and a decrease in Ramen noodles"],ans:3},
+  {q:"Suppose DeBeer owns 80% of the world's diamonds. Which reason describes a main barrier to entry for the diamond industry?",opts:["Monopoly resources","Government regulation","The production process","All of the above are correct"],ans:0},
+  {q:"Which of the following statements is correct about the law of demand?",opts:["When the price of a shirt falls, the quantity of shirts demanded falls","When the price of a shirt falls, the quantity of shirts demanded rises","When the price of a shirt falls, the quantity of shirts supplied rises","When the price of a shirt falls, the demand for shirts falls"],ans:1},
+  {q:"Which of the following statements is NOT correct about externalities and government policy?",opts:["Government policies may improve the market's allocation when negative externalities are present","Government policies may improve the market's allocation when positive externalities are present","A positive externality is an example of a market failure","Without government intervention, the market will tend to undersupply products that produce negative externalities"],ans:3},
+  {q:"In Figure 13-9, the firm experiences economies of scale at which output levels?",opts:["Output levels less than M","Output levels greater than N","Output levels between M and N","All of (i), (ii), and (iii) are correct"],ans:0},
+  {q:"Which of the following statements is correct about remedies for externalities?",opts:["All remedies share the goal of moving the allocation toward the market equilibrium","All remedies share the goal of moving the allocation toward the socially optimal equilibrium","All remedies share the goal of increasing the allocation of resources","All remedies share the goal of decreasing the allocation of resources"],ans:1},
+  {q:"The forces that make market economies work are:",opts:["Work and leisure","Politics and religion","Supply and demand","Taxes and government spending"],ans:2},
+  {q:"Both the income and substitution effects encourage the consumer to purchase more of the good:",opts:["When the price of a normal good increases","When the price of a normal good decreases","When the price of an inferior good decreases","When the price of an inferior good increases"],ans:1},
+  {q:"The income effect encourages less purchase and the substitution effect encourages more purchase:",opts:["When the price of a normal good increases","When the price of a normal good decreases","When the price of an inferior good decreases","When the price of an inferior good increases"],ans:2},
+  {q:"The income effect encourages more purchase and the substitution effect encourages less purchase:",opts:["When the price of a normal good increases","When the price of a normal good decreases","When the price of an inferior good decreases","When the price of an inferior good increases"],ans:3},
+  {q:"Dan and Silina each like jewelry and music by the Blackpink. If we graph an indifference curve with jewelry on the horizontal axis and CDs on the vertical axis, then:",opts:["Dan and Silina would have identical indifference curves","Dan's indifference curve would be higher than Silina's indifference curve","Silina's indifference curve would be higher than Dan's indifference curve","We do not have enough information to compare their indifference curves"],ans:3},
+  {q:"Which of the following is NOT an example of price discrimination?",opts:["A movie theater charges a lower price for children's ticket than for adults' ticket","A university gives financial aid to poor students","Pizza Hut offers a 'buy three get one free' deal","An ice cream shop charges a higher price for chocolate ice cream than for coconut ice cream"],ans:2},
+  {q:"Two goods are complements when a decrease in the price of one good:",opts:["Decreases the quantity demanded of the other good","Decreases the demand for the other good","Increases the quantity demanded of the other good","Increases the demand for the other good"],ans:3},
+  {q:"When two goods are perfect substitutes, the marginal rate of substitution:",opts:["Is constant along the indifference curve","Decreases as the scarcity of one good increases","Increases as the scarcity of one good increases","Changes to reflect the consumer's changing preferences"],ans:0},
+  {q:"Dan and Silina each like jewelry and music by the Blackpink (question 195). If we graph an indifference curve with jewelry on the horizontal axis and CDs on the vertical axis, then:",opts:["Dan and Silina would have identical indifference curves","Dan's indifference curve would be higher than Silina's","Silina's indifference curve would be higher than Dan's","We do not have enough information to compare their indifference curves"],ans:3},
+  {q:"Willie sells fishing equipment in a competitive market at $100 each. ATC per unit is $95 at the profit-maximizing output level. In the long run:",opts:["More firms will enter the market","Some firms will exit from the market","The equilibrium market price will rise","ATC will fall"],ans:0},
+  {q:"A government-created monopoly arises when:",opts:["Government spending in a certain sector gives rise to monopoly power","The government creates its market control by encouraging competition among sellers","The government gives a firm the exclusive right to sell some good or service","All of the above are correct"],ans:2},
+  {q:"The minimum wage was instituted to ensure workers:",opts:["A middle-class standard of living","Employment","A minimally adequate standard of living","Unemployment compensation"],ans:2},
+  {q:"Which of the following is NOT one of the examples that antitrust laws promote competition?",opts:["Antitrust laws allow the government to prevent mergers","Antitrust laws allow the government to break up large companies into smaller ones","Antitrust laws prevent companies from coordinating their activities that make markets less competitive","Antitrust laws allow the government to shut down any firm that has monopoly power"],ans:3},
+  {q:"When new firms decide to enter a competitive market, their entry will:",opts:["Increase the product price","Drive down profits of existing firms in the market","Shift the market supply curve to the left","Increase demand for the product"],ans:1},
+  {q:"Which of the following statements is correct about income and budget constraints?",opts:["An increase in income will cause a consumer's budget constraint to shift outward, parallel to its initial position","An increase in income will cause a consumer's budget constraint to shift inward, parallel to its initial position","An increase in income will cause a consumer's budget constraint to pivot around the horizontal axis","An increase in income will cause a consumer's budget constraint to pivot around the vertical axis"],ans:0},
+  {q:"A profit-maximizing firm in a monopolistically competitive market is characterized by:",opts:["Average revenue exceeds marginal revenue","Marginal revenue exceeds average revenue","Average revenue is equal to marginal revenue","Revenue is always maximized along with profit"],ans:0},
+  {q:"When consumers face rising gasoline prices, they typically:",opts:["Reduce their quantity demanded more in the long run than in the short run","Reduce their quantity demanded more in the short run than in the long run","Do not reduce their quantity demanded in the short run or the long run","Increase their quantity demanded in the short run but reduce in the long run"],ans:0},
+  {q:"The deadweight loss caused by a profit-maximizing monopoly (Figure 15-8) amounts to:",opts:["$150","$200","$250","$500"],ans:2},
+  {q:"Motor oil and gasoline are complements. If the price of motor oil increases, consumer surplus in the gasoline market:",opts:["Decreases","Is unchanged","Increases","May increase, decrease, or remain unchanged"],ans:0},
+  {q:"Which of the following is an example of a price floor?",opts:["Rent control laws","Minimum wage legislation","Government-imposed tax cuts","Subsidies for farmers"],ans:1},
+  {q:"When a firm has little ability to influence market prices it is said to be in what kind of a market?",opts:["A competitive market","A strategic market","A thin market","A power market"],ans:0},
+  {q:"Which of the following statements is correct about budget constraints?",opts:["A budget constraint illustrates the prices that a consumer chooses to pay for products he consumes","A budget constraint illustrates the purchases made by consumers","A budget constraint illustrates the consumption bundles that a consumer can afford","A budget constraint illustrates the consumption bundles that give a consumer equal satisfaction"],ans:2},
+  {q:"Which of the following does NOT describe a market that is competitive?",opts:["Buyers and sellers are price takers","Every firm sells a nearly same product","Entry is difficult","Each firm chooses an output level that maximizes profits"],ans:2},
+  {q:"If the income effect counteracts the substitution effect, we know that the good in question is a(n):",opts:["Complementary good","Inferior good","Luxury good","Normal good"],ans:1},
+  {q:"If the government levies a $500 tax per car on sellers of cars, then the price received by sellers of cars would:",opts:["Decrease by exactly $500","Decrease by less than $500","Decrease by more than $500","Increase by an indeterminate amount"],ans:1},
+  {q:"Bob purchases a book, and his consumer surplus is $3. If Bob is willing to pay $8 for the book, then the price of the book must be:",opts:["$3","$8","$5","$11"],ans:2},
+  {q:"The imposition of a binding price floor on a market causes quantity demanded to be:",opts:["Greater than quantity supplied","Less than quantity supplied","Equal to quantity supplied","Both (i) and (ii) are possible"],ans:1},
+  {q:"Consumer surplus is the:",opts:["Amount of a good consumers get without paying anything","Amount a consumer pays minus the amount the consumer is willing to pay","Amount a consumer is willing to pay minus the amount the consumer actually pays","Value of a good to a consumer"],ans:2},
+  {q:"Which of the following best describes why indifference curves cannot cross?",opts:["If indifference curves cross, there are situations where individuals are indifferent between bundles where one contains strictly more of both goods than the other","If indifference curves cross, individuals are not necessarily consuming along their budget line","If indifference curves cross, the MRS can be both increasing and decreasing at a specific point","If indifference curves cross, the goods can be both substitutes and complements"],ans:0},
+  {q:"Which of the following statements is correct about monopoly? (i) A monopoly can set the price at whatever level it desires. (ii) A monopoly's TR will increase when it increases the price. (iii) When a monopoly increases output, it will get higher profits.",opts:["(i) only","(ii) only","(i) and (ii) only","(ii) and (iii) only"],ans:0},
+  {q:"Producer surplus measures the:",opts:["Benefits to sellers of participating in a market","Costs to sellers of participating in a market","Price that buyers are willing to pay for sellers' output","Benefit to sellers of producing a greater quantity than buyers demand"],ans:0},
+  {q:"Producer Surplus is equal to:",opts:["Amount a seller is paid for a good minus the seller's cost of providing it","Amount paid by buyers minus Costs of buyers","Value to sellers minus Costs of sellers","Value to sellers minus Willingness to pay of sellers"],ans:0},
+  {q:"Competitive firms are different from monopolies in which of the following ways? (i) Competitive firms are price takers; (ii) MR for competitive firm equals price, while MR for monopoly is less than price; (iii) Monopolies must lower price to sell more, while competitive firms do not.",opts:["(i) and (ii) only","(ii) and (iii) only","(i) and (iii) only","(i), (ii), and (iii)"],ans:3},
+  {q:"Since a monopolist is the only producer, it can change its product price: (i) without affecting the quantity sold; (ii) without affecting its ATC; (iii) by also changing the quantity supplied to the market.",opts:["(ii) only","(iii) only","(i) and (ii) only","(ii) and (iii) only"],ans:3},
+  {q:"Market competition exists when: (i) Firms are free to set their own prices; (ii) Every buyer is small in relation to the market; (iii) Every seller is small compared to the market.",opts:["(i) and (ii) only","(i) and (iii) only","(ii) and (iii) only","(i), (ii), and (iii)"],ans:2},
+  {q:"A firm in a monopolistically competitive market is similar to a monopoly because: (i) they both face downward-sloping demand curves; (ii) they both charge a price that exceeds MC; (iii) free entry and exit in the long-run.",opts:["(i) only","(ii) only","(i) and (ii) only","(i), (ii), and (iii) only"],ans:2},
+  {q:"Which of the following describe characteristics of a monopoly? (i) The firm is the only seller. (ii) The firm's product does not have close substitutes. (iii) The firm makes a large economic profit. (iv) The firm is located in a small geographic market.",opts:["(i) and (ii) only","(i) and (iii) only","(i), (ii), and (iii) only","(i), (ii), (iii), and (iv)"],ans:0},
+  {q:"Which of the following industries does NOT have the characteristic of free entry?",opts:["Fast food restaurants","Government owned water and sewer","Tennis shoes","Grocery stores"],ans:1},
+  {q:"When firms in competitive markets are making profits:",opts:["Market demand must be larger than market supply at the market equilibrium price","Market supply must be larger market demand at the market equilibrium price","New firms are encouraged to enter the market","Some inefficient firms will leave the market"],ans:2},
+  {q:"Which of the following statements is correct about the marginal buyer?",opts:["The marginal buyer's willingness to pay is higher than all other buyers","The marginal buyer's willingness to pay is lower than all other buyers","The marginal buyer is willing to buy exactly one unit of the good","The marginal buyer would be the first to leave the market if the price were any higher"],ans:3},
+  {q:"What is the definition of price discrimination?",opts:["Bundling related products to increase total sales","Selling the same good at different prices to different customers","Pricing above marginal cost","Hiring marketing experts to increase consumers' brand loyalty"],ans:1},
+  {q:"As a monopolist increases the quantity of output it sells, the price consumers are willing to pay:",opts:["Is unaffected","Decreases","Increases","There is not enough information to answer"],ans:1},
+  {q:"Which of the following is always correct for a monopoly firm?",opts:["P = MR","P = AR","P = TR","MR = MC"],ans:3},
+  {q:"In the short run, rent control causes the quantity supplied:",opts:["And quantity demanded to fall","To fall and quantity demanded to rise","To rise and quantity demanded to fall","And quantity demanded to rise"],ans:1},
+  {q:"Which of the following changes would NOT shift the supply curve for a main good or service?",opts:["A change in production technology","A change in the price of that good or service","A change in the price of a different good or service","A change in input prices"],ans:1},
+  {q:"The demand for a good or service is determined by:",opts:["The buyers","The government","The sellers","All of the three parties mentioned"],ans:0},
+  {q:"Which of the following is NOT a characteristic of a perfectly competitive market?",opts:["Firms are price takers","Firms can freely enter the market","Many firms have market power","Goods offered for sale are largely the same"],ans:2},
+  {q:"An oligopoly is a market in which:",opts:["There are only a few sellers, each offering a product similar or identical to products offered by other firms","Firms are price takers","The actions of one seller have no impact on the other sellers' profits","There are many price-taking firms, each offering a product similar to products offered by other firms"],ans:0},
+  {q:"A surplus results when:",opts:["A nonbinding price floor is imposed on a market","A nonbinding price floor is removed from a market","A binding price floor is imposed on a market","A binding price floor is removed from a market"],ans:2},
+  {q:"Refer to Figure 10-3. What price and quantity combination best represents the optimum for outdoor concerts in a public park?",opts:["P2, Q0","P1, Q1","The optimum quantity is zero concerts","P2, Q1"],ans:0},
+  {q:"What happens when a price floor is set above the equilibrium price?",opts:["It causes a surplus of goods in the market","It causes a shortage of goods in the market","It allows the market to reach equilibrium","It has no effect on the market"],ans:0},
+  {q:"A market structure in which there are many firms selling products that are similar but not identical is known as:",opts:["Oligopoly","Monopoly","Monopolistic competition","Perfect competition"],ans:2},
+  {q:"At the equilibrium price, consumer surplus is (Figure 7-15):",opts:["$480","$1,280","$640","$1,120"],ans:0},
+  {q:"All externalities:",opts:["Cause markets to fail to allocate resources efficiently","Cause equilibrium prices to be too high","Benefit producers at the expense of consumers","Cause equilibrium prices to be too low"],ans:0},
+  {q:"Firm A produces highly differentiated consumer goods, Firm B produces industrial products, Firm C produces an agricultural commodity. Which firm is likely to spend the greatest portion of its total revenue on advertising?",opts:["Firm A","Firm B","Firm C","There is no reason to believe any one spends more than the others"],ans:0},
+  {q:"A shortage results when:",opts:["A nonbinding price ceiling is imposed on a market","A nonbinding price ceiling is removed from a market","A binding price ceiling is imposed on a market","A binding price ceiling is removed from a market"],ans:2},
+  {q:"If one person's use of a good diminishes another person's enjoyment of it, the good is:",opts:["Rival","Excludable","Normal","Exhaustible"],ans:0},
+  {q:"A monopolistically competitive firm chooses the quantity to produce where:",opts:["Price equals marginal cost","Demand equals marginal cost","Marginal revenue equals marginal cost","Both (i) and (iii) are correct"],ans:2},
+  {q:"An FM radio signal is an example of a good that is:",opts:["Private","Nonrival in consumption","Social","Nonexcludable in production"],ans:1},
+  {q:"In a market, the marginal buyer is the buyer:",opts:["Whose willingness to pay is higher than that of all other buyers","Whose willingness to pay is lower than that of all other buyers","Who is willing to buy exactly one unit of the good","Who would be the first to leave the market if the price were any higher"],ans:3},
+  {q:"Which of the following statements is correct about government correction of externalities?",opts:["The government can correct market failure only in the case of positive externalities","The government can correct market failure only in the case of negative externalities","The government can correct market failure in both positive and negative externalities by inducing market participants to internalize the externality","The government cannot correct for externalities due to the existence of patents"],ans:2},
+  {q:"Which of the following statements is NOT correct about gasoline taxes (version 2)?",opts:["A gasoline tax is designed to correct problems of traffic congestion","A gasoline tax is designed to correct problems of traffic accidents","A gasoline tax is designed to correct problems of air pollution","A gasoline tax is designed to correct problems of EPA regulations"],ans:3},
+  {q:"If the cost of producing oats decreases, consumer surplus in the oats market will:",opts:["Increase","Decrease","Remain constant","Increase for some buyers and decrease for others"],ans:0},
+  {q:"Which of the following statements best describes a firm's profit-maximizing decision rule?",opts:["If MR > MC, the firm should increase its output","If MR < MC, the firm should decrease its output","If MR = MC, the firm should continue producing its current level of output","All of the above are correct"],ans:3},
+  {q:"Which of the following would be most likely to have monopoly power?",opts:["A large department store","An online bookstore","A gas station","A local electricity supplier"],ans:3},
+  {q:"What is the marginal cost of producing the fifth unit of output (Table 13-6)?",opts:["$4","$50","$70","$40"],ans:2},
+  {q:"When a monopolist decides to sell its product at different prices, the pricing strategy is:",opts:["Distribution pricing","Quality-adjusted pricing","Arbitrage","Price discrimination"],ans:3},
+  {q:"Which of the following is NOT a way of internalizing technology spillovers?",opts:["Subsidies","Patent protection","Industrial policy","Taxes"],ans:3},
+  {q:"Since most products sold in a competitive market are the same:",opts:["There will be few sellers in the market","There will be few buyers in the market","Only a few buyers will have market power","The sellers will not be willing to cut the market price"],ans:3},
+  {q:"The theory of oligopoly provides another reason that free trade can benefit all countries because:",opts:["Increased competition leads to larger deadweight losses","As the number of firms within a given market increases, the price of the good decreases","As the number of firms within a given market increases, the profit of each firm increases","All of (i), (ii), and (iii) are correct"],ans:1},
+  {q:"CGV can increase its profits through price discrimination by charging a higher price to adults and a lower price to children if:",opts:["Adults buy more popcorn than children","The cost of showing a movie to children is less than the cost of showing a movie to adults","It can exercise monopoly-pricing power","All of the above are correct"],ans:2},
+  {q:"If a good is a luxury, demand for the good would tend to be:",opts:["Inelastic","Elastic","Unit elastic","Horizontal"],ans:1},
+  {q:"Which of the following causes a shortage of a good?",opts:["A binding price floor","A binding price ceiling","A tax on the good","More than one of (i), (ii), and (iii) is correct"],ans:1},
+  {q:"What is the consumer surplus if the price is $100 (Figure 7-5)?",opts:["$5,000","$20,000","$2,500","$10,000"],ans:2},
+  {q:"Electricity producers create a negative externality of $6 per unit. The government imposes an $8 per-unit tax on producers. What is the relationship between the after-tax equilibrium quantity and the socially optimal quantity?",opts:["They are equal","The after-tax equilibrium quantity is greater than the socially optimal quantity","The after-tax equilibrium quantity is less than the socially optimal quantity","There is not enough information to answer"],ans:2},
+  {q:"Soup is an inferior good if:",opts:["The demand for soup falls when the price of a substitute for soup rises","The demand for soup rises when the price of soup falls","The demand curve for soup slopes upward","The demand for soup falls when income rises"],ans:3},
+  {q:"When long-run average total cost decreases as the quantity of output increases, we have a situation of:",opts:["Economies of scale","Diseconomies of scale","Coordination problems arising from the large size of the firm","Fixed costs greatly exceeding variable costs"],ans:0},
+  {q:"Generally, the market for ice cream would be considered:",opts:["A monopolistic market","A competitive market","More organized than an auction","A market where individual sellers have significant pricing power"],ans:1},
+  {q:"Suppose the government has imposed a price ceiling on televisions. Which of the following events could transform the price ceiling from one that is not binding into one that is binding?",opts:["Firms expect the price of televisions to fall in the future","The number of firms selling televisions decreases","Consumers' income decreases, and televisions are a normal good","The number of consumers buying televisions decreases"],ans:1},
+  {q:"Sellers of liquor are required to send $1.00 per bottle to the government. This tax causes the price paid by buyers to rise by $0.60 per bottle. Which statement is correct?",opts:["The effective price received by sellers is $0.40 per bottle less than before the tax","Sixty percent of the burden of the tax falls on sellers","This tax causes the demand curve for liquor to shift downward by $1.00 at each quantity","All of (i), (ii), and (iii) are correct"],ans:0},
+  {q:"Which of these situations produces the largest profits for oligopolists?",opts:["They reach a Nash equilibrium","They reach the monopoly outcome","They reach the competitive outcome","They produce a quantity between the competitive outcome and the monopoly outcome"],ans:1},
+  {q:"When two variables have a positive correlation:",opts:["When the x-variable increases, the y-variable decreases","When the x-variable decreases, the y-variable increases","When the x-variable increases, the y-variable increases","More than one of (i), (ii), and (iii) is correct"],ans:2},
+  {q:"When a buyer's willingness to pay for a good is equal to the price of the good, the:",opts:["Buyer's consumer surplus for that good is maximized","Buyer will buy as much of the good as the budget allows","Price of the good exceeds the value that the buyer places on the good","Buyer is indifferent between buying the good and not buying it"],ans:3},
+  {q:"The phenomenon of scarcity stems from the fact that:",opts:["Most economies' production methods are not very good","In most economies, wealthy people consume disproportionate quantities of goods and services","Governments restrict production of too many goods and services","Resources are limited"],ans:3},
+  {q:"Refer to Table 14-4. The firm will produce a quantity greater than 4 because at 4 units of output, marginal cost:",opts:["Is less than marginal revenue","Is greater than marginal revenue","Equals marginal revenue","Is minimized"],ans:0},
+  {q:"There is currently a tax of $50 per ticket on airline tickets paid by buyers. If the tax is reduced from $50 to $30 per ticket, then:",opts:["The demand curve will shift upward by $20, and the price paid by buyers will decrease by less than $20","The demand curve will shift upward by $20, and the price paid by buyers will decrease by $20","The supply curve will shift downward by $20, and the effective price received by sellers will increase by less than $20","The supply curve will shift downward by $20, and the effective price received by sellers will increase by $20"],ans:0},
+  {q:"A movement downward and to the left along a supply curve is called:",opts:["An increase in supply","A decrease in supply","A decrease in quantity supplied","An increase in quantity supplied"],ans:2},
+  {q:"Which of the following measures of cost is best described as 'the increase in total cost that arises from an extra unit of production'?",opts:["Variable cost","Average variable cost","Average total cost","Marginal cost"],ans:3},
+  {q:"Suppose that Carolyn receives a pay increase. We would expect:",opts:["Carolyn moving down and to the right along her given demand curve","Carolyn's demand for inferior goods to decrease","Carolyn will go shopping at a clothing store worse than before","Carolyn's demand for normal goods to decrease"],ans:1},
+  {q:"A price ceiling will only be binding if it is set:",opts:["Equal to equilibrium price","Above equilibrium price","Below equilibrium price","A price ceiling is never binding in a free market system"],ans:2},
+  {q:"Market efficiency occurs when:",opts:["Total surplus is maximized","Producer surplus is maximized","All resources are being used","Consumer surplus equals producer surplus"],ans:0},
+  {q:"A tradeoff exists between a clean environment and a higher level of income in that:",opts:["Studies show individuals with higher incomes actually pollute less","To pay for pollution clean-up, the government must increase taxes which lowers income","Laws that reduce pollution raise costs of production and reduce incomes","By employing individuals to clean up pollution, employment and income both rise"],ans:2},
+  {q:"Refer to Table 17-2. If Exxoff sells 300 gallons and BQ sells 400 gallons in Pittsville, then:",opts:["There is an excess supply of gasoline in Pittsville","Exxoff's profit is $900 and BQ's profit is $1,200","There is an excess demand for gasoline in Pittsville","Exxoff's profit is $2,100 and BQ's profit is $2,400"],ans:1},
+  {q:"An increase in the overall level of prices in an economy is referred to as:",opts:["Economic growth","Inflation","Monetary policy","Supply shocks"],ans:1},
+  {q:"What is the shape of the marginal cost curve for this firm (Table 13-6)?",opts:["Constant","Downward-sloping","U-shaped","Upward-sloping"],ans:3},
+  {q:"Larry's Lunchcart makes 15 pretzels in his first hour and incurs a total cost of $16.50. His average total cost per pretzel is:",opts:["$1.10","$6.50","$15.00","$16.50"],ans:0},
+  {q:"If a price floor is a binding constraint on a market, then:",opts:["The equilibrium price must be above the price floor","The quantity demanded must exceed the quantity supplied","Sellers cannot sell all they want to sell at the price floor","Buyers cannot buy all they want to buy at the price floor"],ans:2},
+  {q:"In the Chicken Game (Table 17-19), if Paul chooses Drive Straight, what will John choose and what will John's payoff equal?",opts:["Turn, 20","Drive Straight, 0","Turn, 5","Drive Straight, 5"],ans:2},
+  {q:"An inelastic demand means that:",opts:["Consumers hardly respond to a change in price","Consumers respond substantially to a change in price","Consumers respond directly to a change in income","The change in quantity demanded is equal to the change in price"],ans:0},
+  {q:"Refer to Table 14-7. If the firm is currently producing 14 units, what would you advise the owners?",opts:["Increase quantity to 16 units","Increase quantity to 17 units","Continue to operate at 14 units","Decrease quantity to 13 units"],ans:0},
+  {q:"The goal of rent control is to:",opts:["Facilitate controlled economic experiments in urban areas","Help landlords by assuring them a low vacancy rate for their apartments","Help the poor by assuring them an adequate supply of apartments","Help the poor by making housing more affordable"],ans:3},
+  {q:"A tax on the buyers of cereal will increase the price of cereal paid by buyers. It will also:",opts:["Decrease the effective price received by sellers, and increase the equilibrium quantity of cereal","Increase the effective price received by sellers, and decrease the equilibrium quantity of cereal","Increase the effective price received by sellers, and increase the equilibrium quantity of cereal","Decrease the effective price received by sellers, and decrease the equilibrium quantity of cereal"],ans:3},
+  {q:"The sign on a church reads 'All are welcome at Sunday Service.' The church has limited seating and is usually full. The Sunday Service is:",opts:["A private good","A public good","A natural monopoly","A common resource"],ans:3},
+  {q:"Which of the following transactions does NOT take place in the markets for factors of production in the circular-flow diagram?",opts:["A landowner leases land to a farmer","A farmer hires a teenager to help with harvest","A retired farmer sells his combine to a new farmer","A woman buys corn for dinner"],ans:3},
+  {q:"The field of economics is traditionally divided into two broad subfields:",opts:["National economies and international economics","Consumer economics and producer economics","Private sector economics and public sector economics","Microeconomics and macroeconomics"],ans:3},
+  {q:"Refer to Figure 15-1. Considering the relationship between ATC and MC, the marginal cost curve for this firm:",opts:["Must lie entirely above the average total cost curve","Must lie entirely below the average total cost curve","Does not exist","Must be upward sloping"],ans:1},
+  {q:"Pens are normal goods. What will happen to the equilibrium price of pens if: pencil prices rise, consumer income increases, writing in ink becomes fashionable, people expect pen prices to rise, population increases, fewer firms manufacture pens, and pen-maker wages increase?",opts:["Price will rise","Price will fall","Price will stay exactly the same","The price change will be ambiguous"],ans:0},
+  {q:"Suppose Larry, Moe and Curly are bidding in an auction for a mint-condition video of Charlie Chaplin's first movie. Each has a maximum amount he will bid. This maximum is called:",opts:["A resistance price","Willingness to pay","Consumer surplus","Producer surplus"],ans:1},
+  {q:"When a consumer experiences a price decrease for an inferior good, it is possible that the income effect is:",opts:["Less than the substitution effect, and the demand curve will be downward sloping","Greater than the substitution effect, and the demand curve will be upward sloping","Less than the substitution effect, and the demand curve will be upward sloping","Both (i) and (ii) are correct"],ans:3},
+  {q:"Refer to Figure 15-11. If the monopoly firm perfectly price discriminates, consumer surplus amounts to:",opts:["$1,000","$500","$250","$0"],ans:3},
+  {q:"When the absence of property rights causes a market failure, the government can potentially solve the problem:",opts:["By clearly defining property rights","Through regulation","By supplying the good itself","All of (i), (ii), and (iii) are correct"],ans:3},
+  {q:"Gas stove and gas are complements. If the price of gas increases, consumer surplus in the gas stove market:",opts:["Decreases","Is unchanged","Increases","May increase, decrease, or remain unchanged"],ans:0}
+];;
+
+let questions = [...ALL_QUESTIONS];
+let currentIdx = 0;
+let answered = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let shuffled = false;
+let wrongOnlyMode = false;
+let wrongIndices = [];
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function shuffleQuestions() {
+  shuffled = !shuffled;
+  const btn = document.getElementById('shuffleBtn');
+  if (shuffled) {
+    questions = shuffle([...ALL_QUESTIONS]);
+    btn.classList.add('active');
+    btn.textContent = '🔀 Đã xáo trộn';
+  } else {
+    questions = [...ALL_QUESTIONS];
+    btn.classList.remove('active');
+    btn.textContent = '🔀 Xáo trộn';
+  }
+  resetStats();
+  renderQuestion();
+}
+
+function toggleMode() {
+  wrongOnlyMode = !wrongOnlyMode;
+  const btn = document.getElementById('modeBtn');
+  if (wrongOnlyMode && wrongIndices.length > 0) {
+    questions = wrongIndices.map(i => ALL_QUESTIONS[i]);
+    btn.classList.add('active');
+    btn.textContent = '📖 Tất cả câu';
+    document.getElementById('totalStat').textContent = questions.length;
+  } else {
+    wrongOnlyMode = false;
+    questions = shuffled ? shuffle([...ALL_QUESTIONS]) : [...ALL_QUESTIONS];
+    btn.classList.remove('active');
+    btn.textContent = '📖 Chỉ câu sai';
+    document.getElementById('totalStat').textContent = ALL_QUESTIONS.length;
+  }
+  resetStats();
+  renderQuestion();
+}
+
+function resetStats() {
+  currentIdx = 0;
+  answered = 0;
+  correctCount = 0;
+  wrongCount = 0;
+  updateStats();
+  document.getElementById('completionScreen').classList.remove('visible');
+  document.getElementById('quizArea').style.display = '';
+}
+
+function resetQuiz() {
+  wrongOnlyMode = false;
+  shuffled = false;
+  questions = [...ALL_QUESTIONS];
+  wrongIndices = [];
+  document.getElementById('shuffleBtn').classList.remove('active');
+  document.getElementById('shuffleBtn').textContent = '🔀 Xáo trộn';
+  document.getElementById('modeBtn').classList.remove('active');
+  document.getElementById('modeBtn').textContent = '📖 Chỉ câu sai';
+  document.getElementById('totalStat').textContent = ALL_QUESTIONS.length;
+  resetStats();
+  renderQuestion();
+}
+
+function updateStats() {
+  document.getElementById('doneStat').textContent = answered;
+  document.getElementById('correctStat').textContent = correctCount;
+  document.getElementById('wrongStat').textContent = wrongCount;
+  const total = questions.length;
+  const pct = total > 0 ? (answered / total * 100).toFixed(1) : 0;
+  document.getElementById('progressText').textContent = `${answered} / ${total}`;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function renderQuestion() {
+  if (currentIdx >= questions.length) { showCompletion(); return; }
+
+  const q = questions[currentIdx];
+  const total = questions.length;
+  document.getElementById('qNumber').textContent = `CÂU ${currentIdx + 1} / ${total}`;
+  document.getElementById('qText').textContent = q.q;
+
+  const container = document.getElementById('optionsContainer');
+  container.innerHTML = '';
+
+  const labels = ['A', 'B', 'C', 'D', 'E'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-label">${labels[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => checkAnswer(i, q.ans, btn, q);
+    container.appendChild(btn);
+  });
+
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').style.display = 'none';
+  document.getElementById('nextBtn').className = 'next-btn';
+
+  const card = document.getElementById('questionCard');
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = 'slideIn 0.4s ease';
+}
+
+function checkAnswer(selected, correct, clickedBtn, q) {
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+  answered++;
+
+  const feedbackEl = document.getElementById('feedback');
+  const titleEl = document.getElementById('feedbackTitle');
+  const bodyEl = document.getElementById('feedbackBody');
+
+  if (selected === correct) {
+    correctCount++;
+    clickedBtn.classList.add('correct');
+    feedbackEl.className = 'feedback correct-fb';
+    feedbackEl.style.display = 'block';
+    titleEl.className = 'feedback-title correct-title';
+    titleEl.textContent = '✅ Chính xác!';
+    const enc = ['Tuyệt vời! Bạn nắm vững khái niệm này rồi!','Xuất sắc! Tiếp tục phát huy nhé!','Đúng rồi! Bạn đang rất ổn đấy!','Perfect! Kiến thức kế toán vững chắc!','Bingo! Bạn hiểu đúng hoàn toàn!'];
+    bodyEl.textContent = enc[Math.floor(Math.random() * enc.length)];
+    spawnParticles();
+  } else {
+    wrongCount++;
+    clickedBtn.classList.add('wrong');
+    allBtns[correct].classList.add('show-correct');
+    feedbackEl.className = 'feedback wrong-fb';
+    feedbackEl.style.display = 'block';
+    titleEl.className = 'feedback-title wrong-title';
+    titleEl.textContent = '❌ Chưa đúng!';
+    const labels = ['A', 'B', 'C', 'D', 'E'];
+    bodyEl.innerHTML = `Đáp án đúng là <strong style="color:var(--correct)">${labels[correct]}. ${q.opts[correct]}</strong>.<br><span style="font-size:12px;color:var(--muted)">Hãy ghi nhớ khái niệm này để không mắc lại lần sau nhé!</span>`;
+    const origIdx = ALL_QUESTIONS.indexOf(q);
+    if (origIdx !== -1 && !wrongIndices.includes(origIdx)) wrongIndices.push(origIdx);
+  }
+
+  updateStats();
+  document.getElementById('nextBtn').className = 'next-btn visible';
+}
+
+function nextQuestion() {
+  currentIdx++;
+  renderQuestion();
+}
+
+function showCompletion() {
+  document.getElementById('quizArea').style.display = 'none';
+  const screen = document.getElementById('completionScreen');
+  screen.classList.add('visible');
+  const total = questions.length;
+  const pct = total > 0 ? Math.round(correctCount / total * 100) : 0;
+  document.getElementById('finalScore').textContent = pct + '%';
+  document.getElementById('finalDetail').textContent = `${correctCount} đúng / ${wrongCount} sai trong tổng số ${total} câu`;
+  for (let i = 0; i < 60; i++) setTimeout(() => spawnParticles(true), i * 30);
+}
+
+function spawnParticles(big = false) {
+  const colors = ['#7c5cfc','#fc5c7d','#22c55e','#f4c430','#38bdf8'];
+  const count = big ? 3 : 1;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.top = '-20px';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+    p.style.width = (6 + Math.random() * 8) + 'px';
+    p.style.height = (6 + Math.random() * 8) + 'px';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 4000);
+  }
+}
+
+</script>
+</body>
+</html>
